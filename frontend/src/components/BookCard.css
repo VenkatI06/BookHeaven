@@ -1,0 +1,243 @@
+
+.book-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(35, 49, 58, 0.12);
+}
+
+.book-cover {
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+.book-cover img,
+.no-cover {
+  display: block;
+  width: 120px;
+  height: 175px;
+  box-sizing: border-box;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.no-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: #e9e4dc;
+  color: #555;
+  text-align: center;
+  font-size: 13px;
+}
+
+.book-details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.book-details h3 {
+  margin: 0 0 12px;
+  color: var(--color-primary);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.book-details p {
+  margin: 8px 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.book-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-details a {
+  display: inline-block;
+  margin-top: 10px;
+  color: #176b87;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.book-details a:hover {
+  text-decoration: underline;
+}
+
+.save-book-button {
+  display: block;
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.save-book-button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  transform: translateY(-2px);
+}
+
+.save-book-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.book-details .save-success,
+.book-details .save-error {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.book-details .save-success {
+  color: #247a4b;
+}
+
+.book-details .save-error {
+  color: #c0392b;
+}
+
+@media (max-width: 480px) {
+  .book-card {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .book-cover {
+    flex-basis: 90px;
+    width: 90px;
+  }
+
+  .book-cover img,
+  .no-cover {
+    width: 90px;
+    height: 135px;
+  }
+
+  .book-details h3 {
+    font-size: 16px;
+  }
+
+  .book-details p {
+    font-size: 13px;
+  }
+
+  .save-book-button {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+/* Book details toggle */
+
+.details-toggle-button {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 9px 15px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.details-toggle-button:hover {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* Expanded book information */
+
+.book-extra-details {
+  margin-top: 16px;
+  padding: 18px;
+  background: #f7f3ea;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  animation: details-appear 0.25s ease;
+}
+
+.book-extra-details h4 {
+  margin-bottom: 14px;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 18px;
+}
+
+.book-extra-details > p {
+  margin: 10px 0;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.book-extra-details strong {
+  color: var(--color-primary);
+}
+
+.full-book-description {
+  margin-top: 14px;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.full-book-description > p {
+  margin-top: 8px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.book-extra-details a {
+  display: inline-block;
+  margin-top: 14px;
+  color: #176b87;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes details-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .book-extra-details {
+    padding: 13px;
+  }
+}

@@ -506,3 +506,41 @@ GitHub: \[VenkatI06](https://github.com/VenkatI06)
 
 This project is currently shared publicly without a specified open-source license.
 
+
+
+\---
+
+
+
+\## Screenshots
+
+
+
+\### Home Page
+
+!\[BookHaven Home Page](screenshots/home.png)
+
+
+
+\### Search
+
+!\[Book Search](screenshots/search.png)
+
+
+
+\### Search Results
+
+!\[Search Results](screenshots/search-results.png)
+
+
+
+\### My Books
+
+!\[My Saved Books](screenshots/my-books.png)
+
+
+
+\### Save Books
+
+!\[Save Books](screenshots/save-books.png)
+

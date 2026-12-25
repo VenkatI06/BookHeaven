@@ -1,9 +1,11 @@
 
+from contextlib import asynccontextmanager
 from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from config import settings
@@ -12,15 +14,28 @@ from models import SavedBook
 from schemas import SavedBookCreate, SavedBookResponse
 
 
+GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
+
+
+# Application lifespan
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
 app = FastAPI(
     title="BookHaven API",
     description="Backend API for searching, saving and deleting books",
     version="1.0.0",
+    lifespan=lifespan,
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json"
 )
 
+
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -31,13 +46,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-GOOGLE_BOOKS_URL = "https://www.googleapis.com/books/v1/volumes"
-
-
-@app.on_event("startup")
-def create_database_tables():
-    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/")
@@ -85,15 +93,20 @@ async def search_books(
             )
 
         if response.is_error:
-            print("Google Books API Status:", response.status_code)
-            print("Google Books API Response:", response.text)
+            print(
+                "Google Books API returned status:",
+                response.status_code
+            )
 
             raise HTTPException(
                 status_code=502,
-                detail="Google Books API request failed. Check backend terminal."
+                detail="Google Books API request failed."
             )
 
         data = response.json()
+
+        if not isinstance(data, dict):
+            raise ValueError("Unexpected Google Books API response.")
 
         return {
             "totalItems": data.get("totalItems", 0),
@@ -103,11 +116,23 @@ async def search_books(
         }
 
     except httpx.RequestError as error:
-        print("Connection Error:", str(error))
+        # Do not log the complete error because its URL may contain the API key.
+        print(
+            "Google Books connection error:",
+            type(error).__name__
+        )
 
         raise HTTPException(
             status_code=503,
             detail="Unable to connect to Google Books API."
+        ) from error
+
+    except ValueError as error:
+        print("Google Books API returned invalid JSON.")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Google Books API returned an invalid response."
         ) from error
 
 
@@ -133,9 +158,18 @@ def save_book(
 
     new_book = SavedBook(**book.model_dump())
 
-    db.add(new_book)
-    db.commit()
-    db.refresh(new_book)
+    try:
+        db.add(new_book)
+        db.commit()
+        db.refresh(new_book)
+
+    except IntegrityError as error:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="This book is already saved."
+        ) from error
 
     return new_book
 
